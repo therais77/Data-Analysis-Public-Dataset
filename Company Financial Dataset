@@ -1,0 +1,111 @@
+create database cf_dataset;
+use cf_dataset;
+select * from Financials;
+select  distinct Segment from financials;
+select distinct Product from Financials;
+show columns from Financials;
+describe Financials;
+
+-- 1. cek nama kolom yang memliki spasi
+SELECT COLUMN_NAME
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'cf_dataset'
+  AND TABLE_NAME = 'Financials'
+  AND COLUMN_NAME LIKE '% %';
+  
+-- ubah nama kolom date dari date_lama lalu membuat buat kolom baru bernama date_baru
+-- lalu insert dari date_lama ke date_baru
+ALTER TABLE financials 
+CHANGE COLUMN `date` date_baru text;
+ALTER TABLE financials
+ADD COLUMN date_baru DATE;
+UPDATE financials
+SET date_baru = STR_TO_DATE(date_lama, '%e/%c/%Y');  
+  
+  -- mengisi nilai kosong menjadi 0 pada kolom discounts
+  UPDATE Financials
+SET `Discounts` = 0
+WHERE `Discounts` = '' OR `Discounts` IS NULL
+;
+  
+  -- 3. mengubah nama kolom serta jenis data tiap kolom
+ALTER TABLE financials 
+CHANGE COLUMN `Discount Band` discount_band VARCHAR(100)
+, CHANGE COLUMN `Segment` segment varchar(100)
+, CHANGE COLUMN `Country` country varchar(100)
+, CHANGE COLUMN `Product` product varchar(100)
+, CHANGE COLUMN `Units Sold` unit_sold decimal(20,2)
+, CHANGE COLUMN `Manufacturing Price` manufacturing_price decimal(20,2)
+, CHANGE COLUMN `Sale Price` sale_price decimal(20,2)
+, CHANGE COLUMN `Gross Sales` gross_sales decimal(20,2)
+, CHANGE COLUMN `Discounts` discounts decimal(20,2)
+, CHANGE COLUMN `Sales` sales decimal(20,2)
+, CHANGE COLUMN `COGS` cogs decimal(20,2)
+, CHANGE COLUMN `Profit` profit decimal(20,2)
+, CHANGE COLUMN `Month Number` month_number int
+, CHANGE COLUMN `Month Name` month_name varchar(50)
+, CHANGE COLUMN `Year` year_int int
+;
+ALTER TABLE financials
+CHANGE COLUMN Profit profit decimal(20,2)
+;
+    UPDATE Financials
+SET `Profit` = 0
+WHERE `Profit` = '' OR `Profit` IS NULL
+;
+
+SELECT COLUMN_NAME
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'financials'
+  AND TABLE_SCHEMA = 'cf_dataset'
+  AND DATA_TYPE IN ('varchar', 'text');
+  
+  SELECT CONCAT(
+    COLUMN_NAME, ' = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(', COLUMN_NAME, ', ''$'', ''''), '','', ''''),  '' '', ''''), ''-'', ''''), ''.'', '''')'
+) AS potongan
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'financials'
+  AND TABLE_SCHEMA = 'cf_dataset'
+  AND DATA_TYPE IN ('varchar', 'text');
+  UPDATE financials
+set
+`Profit` = REPLACE(REPLACE(Profit, '(', ''), ')', '')
+ 
+ ;
+UPDATE financials
+SET
+Segment = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Segment, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, Country = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Country, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, Product = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Product, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, `Discount Band` = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`Discount Band`, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, `Units Sold` = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`Units Sold`, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, `Manufacturing Price` = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`Manufacturing Price`, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, `Sale Price` = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`Sale Price`, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, `Gross Sales` = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`Gross Sales`, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, Discounts = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Discounts, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, Sales = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Sales, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, COGS = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(COGS, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, Profit = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Profit, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, date_lama = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(date_lama, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+, `Month Name` = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(`Month Name`, '$', ''), ',', ''),  ' ', ''), '-', ''), '.', '')
+;
+
+-- membagi 100 setelah kolom terkait sales menjadi decimal
+SELECT GROUP_CONCAT(
+         CONCAT(COLUMN_NAME, ' = ', COLUMN_NAME, ' / 100')
+         SEPARATOR ', ') as bagi_100query
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'cf_dataset'
+  AND TABLE_NAME = 'Financials'
+  AND DATA_TYPE IN ('decimal');
+  
+  UPDATE financials
+  SET
+unit_sold = unit_sold / 100, 
+manufacturing_price = manufacturing_price / 100, 
+sale_price = sale_price / 100,
+gross_sales = gross_sales / 100,
+discounts = discounts / 100,
+sales = sales / 100,
+cogs = cogs / 100,
+profit = profit / 100;
